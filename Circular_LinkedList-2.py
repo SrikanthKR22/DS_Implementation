@@ -4,7 +4,6 @@ class CircLinkedList:
         def __init__(self, data):
             self.data = data
             self.next = None
-
         def __str__(self):
             return f'{self.data}'
 
@@ -41,16 +40,16 @@ class CircLinkedList:
             self.tail = new_node
             self.head.next = self.tail
             return
-        if insert_index == 0:
-            new_node.next = self.head
-            self.head = new_node
-            self.tail.next = self.head
-            return
         if insert_index < 0:
             insert_index += len(self) + 1
             if insert_index < 0:
                 print("Index Out Of Bounds")
                 return
+        if insert_index == 0:
+            new_node.next = self.head
+            self.head = new_node
+            self.tail.next = self.head
+            return
         iter_index = 0
         current = self.head
         while iter_index < insert_index-1:
@@ -98,18 +97,18 @@ class CircLinkedList:
             self.tail.next = self.head
             rtrn_node.next = None
             return rtrn_node
+        if pop_index < 0:
+            pop_index += len(self)
+            if pop_index < 0:
+                print("Index Out Of Bounds!")
+                return  
         if pop_index == 0:
             rtrn_node = self.head
             new_head = self.head.next
             self.head = new_head
             self.tail.next = self.head
             rtrn_node.next = None
-            return rtrn_node
-        if pop_index < 0:
-            pop_index += len(self)
-            if pop_index < 0:
-                print("Index Out Of Bounds!")
-                return   
+            return rtrn_node 
         current = self.head
         iter_index = 1
         while current.next is not self.head:
@@ -127,7 +126,7 @@ class CircLinkedList:
             iter_index += 1
         print("Index Out Of Bounds")
 
-    def remove(self, value=None):    
+    def remove(self, value=None):
         if self.head is None:
             print("Element not found")
             return
@@ -185,13 +184,13 @@ class CircLinkedList:
     def get(self, search_index):
         if self.head is None:
             return
-        if search_index == 0:
-            return self.head.data
         if search_index < 0:
             search_index += len(self)
             if search_index < 0:
                 print("Index Out Of Bounds!")
                 return
+        if search_index == 0:
+            return self.head.data
         iter_index = 1
         current = self.head.next
         while current is not self.head:
@@ -252,15 +251,3 @@ class CircLinkedList:
         return '[' + ']->['.join(loader_list) + ']->[(H)]'
 
 #|------------------------------------------------------------------------|END|------------------------------------------------------------------------|#
-
-print()
-cll = CircLinkedList()
-print(cll)
-cll.prepend(5)
-cll.append(10)
-cll.append(20)
-cll.append(30)
-cll.prepend(1)
-cll.append(40)
-print(cll)
-print()
