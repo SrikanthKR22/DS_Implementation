@@ -34,8 +34,35 @@ class CircLinkedList:
         self.tail = new_node
         new_node.next = self.head
 
-    def insert(self, index, value):
-        pass
+    def insert(self, insert_index=-1, value=None):
+        new_node = self.Node(value)
+        if self.head is None:
+            self.head = new_node
+            self.tail = new_node
+            self.head.next = self.tail
+            return
+        if insert_index == 0:
+            new_node.next = self.head
+            self.head = new_node
+            self.tail.next = self.head
+            return
+        if insert_index < 0:
+            insert_index += len(self) + 1
+            if insert_index < 0:
+                print("Index Out Of Bounds")
+                return
+        iter_index = 0
+        current = self.head
+        while iter_index < insert_index-1:
+            current = current.next
+            if current is self.head:
+                print("Index Out Of Bounds")
+                return
+            iter_index += 1
+        new_node.next = current.next
+        current.next = new_node
+        if new_node.next is self.head:
+            self.tail = new_node
 
     def head_pop(self):
         if self.head is None:
@@ -231,7 +258,6 @@ cll = CircLinkedList()
 print(cll)
 cll.prepend(5)
 cll.append(10)
-cll.append(20)
 cll.append(20)
 cll.append(30)
 cll.prepend(1)
