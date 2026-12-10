@@ -241,7 +241,7 @@ class CircLinkedList:
         if self.head is None:
             return "None"
         if self.head == self.tail:
-            return '[' +  str(self.head) + '(H)(T)' + ']'
+            return '[' +  str(self.head) + '(H)(T)]'
         loader_list.append(str(self.head)+'(H)')
         current = self.head.next
         while current is not self.head:
