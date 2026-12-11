@@ -33,13 +33,102 @@ class Doubly_LinkedList:
         self.head = new_node
 
     def insert(self, insert_index, value):
-        pass
+        new_node = self.Node(value)
+        if insert_index < 0:
+            insert_index += len(self)+1
+            if insert_index < 0:
+                print("Index Out Of Bounds")
+                return
+        if self.head is None:
+            self.head = new_node
+            self.tail = new_node
+            return
+        if insert_index == 0:
+            new_node.next = self.head
+            self.head.prev = new_node
+            self.head = new_node
+            return
+        iter_index = 0
+        current = self.head
+        while current is not None:
+            if iter_index == insert_index-1:
+                if current is self.tail:
+                    self.tail.next = new_node
+                    new_node.prev = self.tail
+                    self.tail = new_node
+                    return
+                current.next.prev = new_node
+                new_node.next = current.next
+                current.next = new_node
+                new_node.prev = current
+                return
+            current = current.next
+            iter_index += 1
+        print("Index Out Of Bounds")
 
-    def pop(self, pop_index):
-        pass
+    def pop(self, pop_index=-1):
+        if self.head is None:
+            return
+        if pop_index < 0:
+            pop_index += len(self)
+            if pop_index < 0:
+                print("Index Out Of Bounds")
+                return
+        if self.head is self.tail:
+            pop_node = self.head
+            self.head = None
+            self.tail = None
+            return pop_node
+        iter_index = 0
+        current = self.head
+        if pop_index == 0:
+            pop_node = self.head
+            self.head = self.head.next
+            self.head.prev = None
+            pop_node.next = None
+            return pop_node
+        while current is not None:
+            if iter_index == pop_index:
+                if current is self.tail:
+                    pop_node = self.tail
+                    current.prev.next = None
+                    self.tail = current.prev
+                    pop_node.prev = None
+                    return pop_node
+                current.next.prev = current.prev
+                current.prev.next = current.next
+                current.prev = None
+                current.next = None
+                return current
+            current = current.next
+            iter_index += 1
 
     def remove(self, value):
-        pass
+        if self.head is None:
+            return
+        if self.head is self.tail and self.head.data == value:
+            self.head = None
+            self.tail = None
+            return
+        if self.head.data == value:
+            self.head = self.head.next
+            self.head.prev.next = None
+            self.head.prev = None
+            return
+        current = self.head
+        while current is not None:
+            if current.data == value:
+                if current is self.tail:
+                    self.tail = current.prev
+                    self.tail.next = None
+                    current.prev = None
+                    return
+                current.prev.next = current.next
+                current.next.prev = current.prev
+                current.prev = None
+                current.next = None
+                return
+            current = current.next
 
     def get(self, index):
         if index < 0:
@@ -111,23 +200,3 @@ class Doubly_LinkedList:
                 loader_list.append(str(current))
             current = current.next
         return '[' + ']<->['.join(loader_list) + '(T)]->[<None>]'
-
-#|------------------------------------------------------------------------|END|------------------------------------------------------------------------|#
-
-dll = Doubly_LinkedList()
-print()
-print(dll)
-dll.prepend(5)
-dll.append(10)
-dll.append(20)
-dll.append(20)
-dll.append(30)
-dll.prepend(0)
-print(dll)
-print(len(dll))
-#print(dll.count(5), dll.count(20), dll.count(2))
-print(dll.get(0), dll.get(-1), dll.get(5), dll.get(7), "lol")
-#print(dll.find(20), dll.find(1), dll.find(5), dll.find(30))
-dll.clear()
-print(dll)
-print()
