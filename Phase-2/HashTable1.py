@@ -7,35 +7,46 @@ class HashTable:
 
 
     def hashu(self, value):
+        hash_value = 0
+        itero_index = 1
         #int/float/bools
         if isinstance(value, (int, float)):
             if isinstance(value, float):
-                value = round(value)
+                decimal_part = value - int(value)
+                while int(decimal_part) != decimal_part:
+                    decimal_part *= 10
+                    decimal_part -= int(decimal_part)
+                    print(decimal_part)
+                #value = int(value) + self.hashu(decimal_part)
             if isinstance(value, bool):
                 return 1 if value else 0
             sign = -1 if value < 0 else 1
-            return value % (sign*(2 ** 32)) #Width Limiter set to 32bits
+            width = 2 ** 32 #Width Limiter set to 32bits
+            while value not in range(-width, width+1):
+                hash_value += value%10
+                itero_index += 1
+                value //= 10
+            return hash_value
         #complex
         elif isinstance(value, complex):
-            hash_value = self.hashu(value.real) - self.hashu(value.imag)
-            return hash_value
+            return self.hashu(value.real) - self.hashu(value.imag)
         #strings
         if isinstance(value, str):
-            str_index = 1
-            hash_value = 0
             for i in value:
-                hash_value += str_index * (ord(i) % 5) * (-3**str_index)
-                str_index += 1
+                hash_value += itero_index * (ord(i) % 5) * (-3**itero_index)
+                itero_index += 1
             return hash_value
         #ITERABLES
         for i in value:
-            pass
-
+            hash_value += (-1)*(itero_index%5) + self.hashu(i)
+            itero_index += 1
+        return hash_value
+  
 """|##################################+++++++++++++++++++++++---------------::::|[END]|::::---------------+++++++++++++++++++++++##################################|"""     
 
-
 Mirdhu = HashTable()
-
+print(Mirdhu.hashu(10.963))
+'''
 print("\n--- NUMBERS ---")
 print(Mirdhu.hashu(42))
 print(Mirdhu.hashu(42.0))
@@ -50,6 +61,7 @@ print(Mirdhu.hashu(0.0))
 
 print("\n--- BIG NUMBERS ---")
 print(Mirdhu.hashu(2**32))
+print(Mirdhu.hashu(2**12))
 print(Mirdhu.hashu(2**32 + 1))
 print(Mirdhu.hashu(2**64))
 print(Mirdhu.hashu(2**64 + 1))
@@ -93,4 +105,4 @@ print(Mirdhu.hashu(["MEGATRON", "OPTIMUS"]))
 
 print("\n--- BOOLEAN ---")
 print(Mirdhu.hashu(True))
-print(Mirdhu.hashu(False))
+print(Mirdhu.hashu(False))'''
