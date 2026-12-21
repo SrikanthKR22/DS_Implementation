@@ -1,7 +1,7 @@
 class CircularQueue:
 
     def __init__(self, capacity):
-        if capacity <= 0:
+        if capacity < 0:
             raise ValueError("Capacity cannot be negative")
         self.capacity = capacity
         self.queue = [None] * self.capacity
@@ -16,6 +16,7 @@ class CircularQueue:
             self.front = 0
         self.rear = (self.rear+1) % self.capacity
         self.queue[self.rear] = value
+
         self.size += 1
 
     def dequeue(self):
@@ -56,11 +57,11 @@ class CircularQueue:
     def __len__(self):
         return self.size
 
-    def __str__(self):
+    def __str__(self):  
         if self.size == 0:
             return '[<None>]'
         if self.size == 1:
-            return f'[(F)(R){self.queue[self.front]}]'
+            return f'[(F)(R){self.queue[self.front]}]'  
         loader_list = [f'[(F){self.queue[self.front]}']
         i = (self.front+1) % self.capacity
         while i != self.rear:
@@ -68,7 +69,6 @@ class CircularQueue:
             i = (i+1) % self.capacity
         loader_list.append(f'(R){self.queue[self.rear]}]')
         return ']->['.join(loader_list)
-
 
     def __iter__(self):
         i = self.front
