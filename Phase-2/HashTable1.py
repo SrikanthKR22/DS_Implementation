@@ -137,13 +137,20 @@ class HashTable:
                 current = current.next
             return value_list
 
+        def items(self):
+            items_list = []
+            current = self.head
+            while current is not None:
+                items_list.append((current.key, current.value))
+            return items_list
+
     def __init__(self, capacity=8):
         self.capacity = capacity
         self.size = 0
         self.buckets = [None]*self.capacity
 
     def hashu(self, value):
-        hash_value = 0
+        hash_code = 0
         itero_index = 1
         width = 2 ** 32 #Width Limiter set to 32bits
         #int/float/bools
@@ -154,31 +161,77 @@ class HashTable:
             if isinstance(value, float):
                 #get upto 5 rounded decimal places as a new int
                 decimal_part = int(round(value - int(value),5) * 100000)
-                hash_value -= decimal_part
+                hash_code -= decimal_part
                 value = int(value) #convert it to int, because we have extracted the decimal data
             itero_index = 1  
             if value in range(-width, width+1):
-                return hash_value + value
+                return hash_code + value
             else:
                 while value not in range(-width, width+1):
-                    hash_value = hash_value*4 + ((value%(sign*10)) + (itero_index%17)*((-1)**(itero_index%2))) * ((-7) ** (itero_index%5))
+                    hash_code = hash_code*4 + ((value%(sign*10)) + (itero_index%17)*((-1)**(itero_index%2))) * ((-7) ** (itero_index%5))
                     itero_index += 1
                     value //= 10
-                return hash_value % (sign*(2**32))
+                return hash_code % (sign*(2**32))
         #complex
         elif isinstance(value, complex):
             return (self.hashu(value.real) - 3*self.hashu(value.imag)) % 2**32
         #strings
         if isinstance(value, str):
             for i in value:
-                hash_value = hash_value*31 + (itero_index * (ord(i) % 13) * (-11**itero_index))
+                hash_code = hash_code*31 + (itero_index * (ord(i) % 13) * (-11**itero_index))
                 itero_index += 1
-            return hash_value % (2**32)
+            return hash_code % (2**32)
         #ITERABLES
         for i in value:
-            hash_value = hash_value*31 + (-7)*(itero_index%32) + self.hashu(i)
+            hash_code = hash_code*31 + (-7)*(itero_index%32) + self.hashu(i)
             itero_index += 1
-        return hash_value % 2**32
+        return hash_code % 2**32
 
     def _get_index(self, key):
             return self.hashu(key) % self.capacity
+
+    def insert(self, key, value):
+        hash_index = self._get_index(key)
+        if not self.buckets[hash_index]:
+            self.buckets[hash_index] = self.Hash_Bucket()
+        self.buckets[hash_index].append(key, value)
+        self.size += 1
+
+    def lookup(self, key):
+        for i in self.buckets:
+            if i:
+                for k,v in i.items():
+                    if k == key:
+                        return v
+
+    def delete(self, key):
+        pass
+
+    def pop(self, key):
+        pass
+
+    def resize(self):
+        pass
+
+    def __contains__(self, item):
+        pass
+
+    def __iter__(self):
+        for i in self.buckets:
+            if i:
+                for j in i:
+                    yield j
+
+    def __len__(self):
+        return self.size
+
+    def __str__(self):
+        loader_list = []
+        for i in self.buckets:
+            if i:
+                for j,k in i.items():
+                    loader_list.append(f"{j}:{k}")
+        return '{' + ' '.join(loader_list) + '}'
+
+    def __repr__(self):
+        pass
