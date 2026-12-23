@@ -1,8 +1,141 @@
-from collections import Counter
-import random
-import string
-
 class HashTable:
+
+    class Bucket_Node:
+        def __init__(self, key, value):
+            self.key = key
+            self.value = value
+            self.next = None
+
+    class Hash_Bucket: #LinkedList
+        
+        def __init__(self):
+            self.head = None
+            self.tail = None
+            self.size = 0
+
+        def append(self, key, value):
+            new_node = HashTable.Bucket_Node(key, value)
+            if self.head == None:
+                self.head = new_node
+                self.tail = new_node
+                self.size += 1
+                return
+            current = self.head
+            while current is not None:
+                if current.key == key:
+                    raise KeyError("Key already exists")
+                current = current.next
+            self.tail.next = new_node
+            self.tail = new_node
+            self.size += 1
+
+        def update(self, key, value):
+            current = self.head
+            while current is not None:
+                if current.key == key:
+                    current.value = value
+                    return
+                current = current.next
+            new_node = HashTable.Bucket_Node(key, value)
+            if self.head == None:
+                self.head = new_node
+                self.tail = new_node
+                self.size += 1
+                return
+            self.tail.next = new_node
+            self.tail = new_node
+            self.size += 1
+
+        def remove(self, key):
+            if self.head is None:
+                return
+            if self.head.key == key:
+                old_head = self.head
+                if self.head is self.tail:
+                    self.tail = None
+                self.head = self.head.next
+                old_head.next = None
+                self.size -= 1
+                return
+            current = self.head
+            while current.next is not None:
+                if current.next.key == key:
+                    if current.next is self.tail:
+                        current.next = None
+                        self.tail = current
+                        self.size -= 1
+                        return
+                    remove_node = current.next
+                    current.next = current.next.next
+                    remove_node.next = None
+                    self.size -= 1
+                    return
+                current = current.next
+
+        def pop(self, key):
+            if self.head is None:
+                return None
+            if self.head.key == key:
+                pop_node = self.head
+                if self.head is self.tail:
+                    self.tail = None
+                self.head = self.head.next
+                self.size -= 1
+                return pop_node.value
+            current = self.head
+            while current.next is not None:
+                if current.next.key == key:
+                    if current.next is self.tail:
+                        pop_node = self.tail
+                        current.next = None
+                        self.tail = current
+                        self.size -= 1
+                        return pop_node.value
+                    pop_node = current.next
+                    current.next = current.next.next
+                    pop_node.next = None
+                    self.size -= 1
+                    return pop_node.value
+                current = current.next
+
+        def find_key(self, key): #returns a whole node
+            current = self.head
+            while current is not None:
+                if current.key == key:
+                    return current
+                current = current.next
+
+        def get_value(self, key):
+            current = self.head
+            while current is not None:
+                if current.key == key:
+                    return current.value
+                current = current.next
+
+        def __len__(self):
+            return self.size
+
+        def __iter__(self):
+            current = self.head
+            while current is not None:
+                yield current.key
+                current = current.next
+
+        def keys(self):
+            key_list = []
+            current = self.head
+            while current is not None:
+                key_list.append(current.key)
+                current = current.next
+            return key_list
+        
+        def values(self):
+            value_list = []
+            current = self.head
+            while current is not None:
+                value_list.append(current.value)
+                current = current.next
+            return value_list
 
     def __init__(self, capacity=8):
         self.capacity = capacity
