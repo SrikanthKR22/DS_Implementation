@@ -204,6 +204,8 @@ class HashTable:
             self.buckets[hash_index] = self.Hash_Bucket()
         self.buckets[hash_index].append(key, value)
         self.size += 1
+        if (self.size/self.capacity >= 0.75) and (self.capacity >= 4): #load factor = size/capacity
+            self._resize()
 
     def lookup(self, key):
         hash_index = self._get_index
@@ -224,8 +226,16 @@ class HashTable:
             if k == key:
                 return self.buckets[hash_index].pop(key)
 
-    def resize(self):
-        pass
+    def _resize(self):
+        self.capacity *= 2
+        new_buckets_list = [None]*self.capacity
+        for bucket in self.buckets:
+            if bucket:
+                for k,v in bucket.items():
+                    new_index = self._get_index(k)
+                    if not new_buckets_list[new_index]:
+                        new_buckets_list[new_index] = self.Hash_Bucket()
+                    new_buckets_list[new_index].append(k,v)
 
     def __contains__(self, key):
         hash_index = self._get_index
