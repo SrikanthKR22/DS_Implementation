@@ -23,7 +23,8 @@ class HashTable:
             current = self.head
             while current is not None:
                 if current.key == key:
-                    raise KeyError("Key already exists")
+                    print("Key already exists")
+                    return
                 current = current.next
             self.tail.next = new_node
             self.tail = new_node
@@ -115,6 +116,13 @@ class HashTable:
         def __len__(self):
             return self.size
 
+        def __str__(self):
+            loader_list = []
+            current = self.head
+            while current is not None:
+                loader_list.append(f"({current.key}:{current.value})")
+            return '[' + '->'.join(loader_list) + ']'
+
         def __iter__(self):
             current = self.head
             while current is not None:
@@ -198,40 +206,62 @@ class HashTable:
         self.size += 1
 
     def lookup(self, key):
-        for i in self.buckets:
-            if i:
-                for k,v in i.items():
-                    if k == key:
-                        return v
+        hash_index = self._get_index
+        for k,v in self.buckets[hash_index].items():
+            if k == key:
+                return v
+        print("Key not found")
 
     def delete(self, key):
-        pass
+        hash_index = self._get_index
+        for k in self.buckets[hash_index]:
+            if k == key:
+                self.buckets[hash_index].remove(key)
 
     def pop(self, key):
-        pass
+        hash_index = self._get_index
+        for k in self.buckets[hash_index]:
+            if k == key:
+                return self.buckets[hash_index].pop(key)
 
     def resize(self):
         pass
 
-    def __contains__(self, item):
-        pass
+    def __contains__(self, key):
+        hash_index = self._get_index
+        for k in self.buckets[hash_index]:
+            if k == key:
+                return True
+        return False
 
     def __iter__(self):
-        for i in self.buckets:
-            if i:
-                for j in i:
-                    yield j
+        for bucket in self.buckets:
+            if bucket:
+                for key in bucket:
+                    yield key
 
     def __len__(self):
         return self.size
 
     def __str__(self):
         loader_list = []
-        for i in self.buckets:
-            if i:
-                for j,k in i.items():
-                    loader_list.append(f"{j}:{k}")
+        for bucket in self.buckets:
+            if bucket:
+                for k,v in bucket.items():
+                    loader_list.append(f"{k}:{v}")
         return '{' + ' '.join(loader_list) + '}'
 
     def __repr__(self):
-        pass
+        temp = self.size-1
+        width = 0
+        while temp > 0:
+            width += 1
+            temp //= 10
+        loader_list = ['‾'*width]
+        index = 0
+        for bucket in self.buckets:
+            if bucket:
+                loader_list.append('|' + f'{index}'.center(width) + '| => ' + str(bucket))
+            loader_list.append('|' + f'{index}'.center(width) + '|')
+            index += 1
+        return '\n'.join(loader_list)
